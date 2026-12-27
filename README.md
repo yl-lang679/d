@@ -4,9 +4,9 @@ Debian 13 · PNETLab · Редактирование через `nano`
 
 Выбери свой номер. Каждый практический билет содержит полную настройку с нуля, оба этапа и проверку. Билеты выполняются независимо на чистых учебных ВМ. Номера теории и практики соответствуют двум самостоятельным спискам в бланке.
 
-**[Открыть билеты на GitHub Pages](https://yl-lang679.github.io/mdk-02-02/)** · [Теория](https://yl-lang679.github.io/mdk-02-02/#theory-list) · [Билет 28](https://yl-lang679.github.io/mdk-02-02/#p28)
+**[Открыть билеты на GitHub Pages](https://yl-lang679.github.io/d/)** · [Теория](https://yl-lang679.github.io/d/#theory-list) · [Билет 28](https://yl-lang679.github.io/d/#p28)
 
-Для работы без интернета скачай [index.html](index.html) и открой его в браузере.
+Для работы без интернета [скачай ZIP-архив](https://github.com/yl-lang679/d/archive/main.zip), распакуй его и открой [index.html](index.html) в браузере.
 
 ## Практические билеты
 
