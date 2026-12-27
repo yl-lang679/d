@@ -63,6 +63,10 @@ pre{padding:14px 15px;margin:0}
 .codeRow button:hover{outline:1px solid #fff}
 .codeRow button.done:after{content:"✓";font-size:17px}.done svg{display:none}
 .codeRow span{min-width:0}
+.nmtuiForm .codeRow{grid-template-columns: minmax(116px,40%) minmax(0,1fr) 25px;align-items:center;padding:7px 0}
+.nmtuiForm .fieldLabel{font:500 15px/1.35 system-ui,sans-serif;white-space:normal}
+.nmtuiForm pre{line-height:1.35}
+@media(max-width:420px){.nmtuiForm .codeRow{grid-template-columns:minmax(90px,39%) minmax(0,1fr) 24px;column-gap:5px}.nmtuiForm .fieldLabel{font-size:13px}.nmtuiForm pre{font-size:13px!important;padding:9px!important}}
 .question{font-size:21px;line-height:1.45}
 .resultnav{display:flex;justify-content:space-between;gap:15px;margin-top:48px;padding:17px 0 0;border-top:1px solid #fff;font-size:15px}
 #msg{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000;color:#fff;border:1px solid #fff;padding:10px 18px;z-index:10;text-align:center;min-width:180px}
@@ -120,8 +124,21 @@ function copyButton(text,single){
 }
 function box(label,text){
  let n=el('div','box'),bar=el('div','boxhead'),p=el('pre'),lines=text.split('\n')
+ if(label.includes('nmtui · ')){
+  n.classList.add('nmtuiForm')
+  bar.append(rich(el('div'),label));n.append(bar,p)
+  for(const line of lines){
+   const key=line.slice(0,15).trim(),value=line.slice(15).trim()
+   const row=el('span','codeRow'),copy=copyButton(value,true)
+   copy.title='Копировать значение'
+   copy.setAttribute('aria-label','Копировать '+key+' '+value)
+   row.append(el('span','fieldLabel',key),el('span','fieldValue',value),copy)
+   p.append(row)
+  }
+  return n
+ }
  bar.append(rich(el('div'),label),copyButton(text,false));n.append(bar,p)
- if(label==='**Терминал**'&&lines.length>1){
+ if((label==='**Терминал**'||label==='**В консоли vtysh**')&&lines.length>1){
   for(let line of lines){let r=el('span','codeRow');r.append(el('span','',line),copyButton(line,true));p.append(r)}
  }else p.textContent=text
  return n
@@ -130,7 +147,7 @@ const filters={p:'',q:''}
 function list(q){
  let k=q?'q':'p',title=q?'Вопросы и ответы':'Практические билеты'
  document.title=title+' · МДК 02.02'
- main.innerHTML='<div class="intro"><div class="meta">'+(q?'Теория　 /　 МДК 02.02':'Debian 13　 /　 PNETLab　 /　 nano')+'</div><h1>'+title+'</h1><p>'+(q?'Выбери вопрос, прочитай объяснение и попробуй разобрать пример своими словами.':'Открой свой номер. В каждом билете есть схема сети, оба этапа задания и проверка результата. Настройка APT приведена там, где нужны пакеты.')+'</p></div><div class="controls"><div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="find" placeholder="Номер или тема" aria-label="Поиск по номеру или теме"><button hidden id="clear" aria-label="Сбросить поиск">×</button></div><span class="legend" id="count"></span></div><div class="grid"></div>'
+ main.innerHTML='<div class="intro"><div class="meta">'+(q?'Теория　 /　 МДК 02.02':'Debian 13　 /　 PNETLab　 /　 nano')+'</div><h1>'+title+'</h1><p>'+(q?'Выбери вопрос, прочитай объяснение и попробуй разобрать пример своими словами.':'Открой свой номер. В каждом билете есть своя схема, подготовка устройств, оба этапа задания и проверка результата.')+'</p></div><div class="controls"><div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="find" placeholder="Номер или тема" aria-label="Поиск по номеру или теме"><button hidden id="clear" aria-label="Сбросить поиск">×</button></div><span class="legend" id="count"></span></div><div class="grid"></div>'
  const field=$('#find'),grid=$('.grid');field.value=filters[k]
  function update(){
   let v=field.value.toLowerCase().trim();filters[k]=field.value;grid.replaceChildren();$('#clear').hidden=!v
