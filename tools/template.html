@@ -49,6 +49,10 @@ aside a.selected{font-weight:700;text-decoration:underline;text-underline-offset
 aside button{margin-top:20px;border:1px solid #fff;padding:8px 14px;font-size:14px}
 article{min-width:0}
 article p{margin:0 0 17px}
+article .inlineCopy{display:inline;max-width:100%;text-align:left;overflow-wrap:anywhere;white-space:normal;font:15px/1.5 Consolas,monospace;text-decoration:underline dotted;text-underline-offset:4px}
+article .inlineCopy svg{height:15px;width:15px;vertical-align:-2px;margin-left:4px}
+article .inlineCopy:hover,article .inlineCopy:focus-visible{text-decoration-style:solid}
+article .inlineCopy.done:after{content:" ✓"}
 article h2{margin:43px 0 20px;border-top:1px solid #fff;padding:19px 0 0;line-height:1.22;font-size:31px;letter-spacing:-.7px}
 article h3{margin:30px 0 14px;font-size:22px;line-height:1.32;letter-spacing:-.25px}
 article h2+h3{margin-top:18px}
@@ -138,8 +142,14 @@ function box(label,text){
   return n
  }
  bar.append(rich(el('div'),label),copyButton(text,false));n.append(bar,p)
- if((label==='**Терминал**'||label==='**В консоли vtysh**')&&lines.length>1){
-  for(let line of lines){let r=el('span','codeRow');r.append(el('span','',line),copyButton(line,true));p.append(r)}
+ const wizard=label==='**Ответы мастеру по порядку**'
+ if((wizard||label.startsWith('**Терминал')||label.startsWith('**В консоли '))&&lines.length>1){
+  for(let line of lines){
+   const value=wizard?line.replace(/^.*? = /,''):line
+   const r=el('span','codeRow'),btn=copyButton(value,true)
+   if(wizard){btn.title='Копировать значение';btn.setAttribute('aria-label',btn.title+' '+value)}
+   r.append(el('span','',line),btn);p.append(r)
+  }
  }else p.textContent=text
  return n
 }
@@ -172,6 +182,12 @@ function detail(id){
   if(v.blocks[j+1]?.[0]==='code')return
   if(kind==='code'){body.append(box(v.blocks[j-1][1],text));return}
   let p=rich(el(kind==='check'?'p':kind,kind==='check'?'check':q&&j===0?'question':''),text)
+  if(!q)for(const code of p.querySelectorAll('code')){
+   const value=code.textContent,btn=copyButton(value,true)
+   btn.className='inlineCopy';btn.prepend(document.createTextNode(value))
+   btn.title='Копировать';btn.setAttribute('aria-label','Копировать '+value)
+   code.replaceWith(btn)
+  }
   if(kind==='h2'){
    let link=el('a','',text);p.id=id+'-s'+heads.length;link.href='#'+p.id
    link.onclick=ev=>{ev.preventDefault();p.scrollIntoView()};heads.push(p);links.push(link);side.append(link)
